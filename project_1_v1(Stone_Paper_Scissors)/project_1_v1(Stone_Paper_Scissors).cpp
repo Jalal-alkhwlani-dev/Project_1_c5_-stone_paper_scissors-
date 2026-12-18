@@ -1,250 +1,307 @@
 #include <iostream>
-#include <string>
+#include <cstdlib>
 using namespace std;
 
-short readrandnumber(short from, short to)
+enum engamechoice
 {
-    short randnum = rand() % (to - from + 1) + from;
+    stone = 1,
+    paper = 2,
+    scissors = 3
+};
+
+enum enwinner
+{
+    playerl = 1,
+    computer = 2,
+    draw = 3
+};
+
+struct stroundinfo
+{
+    short roundnumber = 0;
+    engamechoice playerlchoice;
+    engamechoice computerchoice;
+    enwinner winner;
+    string winnername;
+};
+
+struct stgameresults
+{
+    short gamerounds = 0;
+    short playerlwintimes = 0;
+    short computer2wintimes = 0;
+    short drawtimes = 0;
+    enwinner gamewinner;
+    string winnername = "";
+};
+
+int randomnumber(int from, int to)
+{
+    int randnum = rand() % (to - from + 1) + from;
     return randnum;
 }
 
-short readnumberuser(string message)
+string winnername(enwinner winner)
 {
-    short number;
-
-    cout << message;
-    cin >> number;
-
-    while (number < 0)
-    {
-        cout << message << endl;
-        cin >> number;
-    }
-
-    return number;
+    string arrwinnername[3] = { "playerl", "computer", "no winner" };
+    return arrwinnername[winner - 1];
 }
 
-short checkchoice(short user)
+enwinner whowontheround(stroundinfo roundinfo)
 {
-    short stone = 1, paper = 2, scissor = 3;
-
-    for (short i = 1; i <= 3; i++)
+    if (roundinfo.playerlchoice == roundinfo.computerchoice)
     {
-        if (user == i)
-            return i;
+        return enwinner::draw;
     }
+
+    switch (roundinfo.playerlchoice)
+    {
+    case engamechoice::stone:
+        if (roundinfo.computerchoice == engamechoice::paper)
+        {
+            return enwinner::computer;
+        }
+        break;
+
+    case engamechoice::paper:
+        if (roundinfo.computerchoice == engamechoice::scissors)
+        {
+            return enwinner::computer;
+        }
+        break;
+
+    case engamechoice::scissors:
+        if (roundinfo.computerchoice == engamechoice::stone)
+        {
+            return enwinner::computer;
+        }
+        break;
+    }
+
+    return enwinner::playerl;
 }
 
-string choiceuser(short user)
+string choicename(engamechoice choice)
 {
-    if (user == 1)
-        return " stone";
-    else if (user == 2)
-        return "paper";
-    else if (user == 3)
-        return "scissor";
+    string arrgamechoices[3] = { "stone", "paper", "scissors" };
+    return arrgamechoices[choice - 1];
 }
 
-string checkwinner(short user, short computer)
+void setwinnerscreencolor(enwinner winner)
 {
-    if (user == 1 && computer == 1 ||
-        user == 2 && computer == 2 ||
-        user == 3 && computer == 3)
+    switch (winner)
     {
-        return "No winner";
-    }
-    else if (user == 1 && computer == 2)
-    {
-        return "computer";
-    }
-    else if (user == 2 && computer == 1)
-    {
-        return "player";
-    }
-    else if (user == 3 && computer == 1)
-    {
-        return "computer";
-    }
-    else if (user == 1 && computer == 3)
-    {
-        return "player";
-    }
-    else if (user == 2 && computer == 3)
-    {
-        return "computer";
-    }
-    else if (user == 3 && computer == 2)
-    {
-        return "player";
+    case enwinner::playerl:
+        system("color 2F");
+        break;
+
+    case enwinner::computer:
+        system("color 4F");
+        cout << "\a";
+        break;
+
+    default:
+        system("color 6F");
+        break;
     }
 }
 
-void checkcolor(short user, short computer)
+void printroundresults(stroundinfo roundinfo)
 {
-    if (user == 1 && computer == 1 ||
-        user == 2 && computer == 2 ||
-        user == 3 && computer == 3)
-    {
-        system("color F6");
-    }
-    else if (user == 1 && computer == 2)
-    {
-        system("color F4");
-    }
-    else if (user == 2 && computer == 1)
-    {
-        system("color F2");
-    }
-    else if (user == 3 && computer == 1)
-    {
-        system("color F4");
-    }
-    else if (user == 1 && computer == 3)
-    {
-        system("color F2");
-    }
-    else if (user == 2 && computer == 3)
-    {
-        system("color F4");
-    }
-    else if (user == 3 && computer == 2)
-    {
-        system("color F2");
-    }
+    cout << "\n____________Round [" << roundinfo.roundnumber << "]____________\n\n";
+
+    cout << "playerl  choice : " << choicename(roundinfo.playerlchoice) << endl;
+    cout << "computer  choice  :  " << choicename(roundinfo.computerchoice) << endl;
+    cout << "Round  winner   :  [ " << roundinfo.winnername << endl;
+
+    cout << "______________________________\n" << endl;
+
+    setwinnerscreencolor(roundinfo.winner);
 }
 
-void checktime(short user, short computer, short& game, short& com, short& time)
+enwinner whowonthegame(short playerlwintime, short computerwintime)
 {
-    if (user == 1 && computer == 1 ||
-        user == 2 && computer == 2 ||
-        user == 3 && computer == 3)
-    {
-        ++time;
-    }
-    else if (user == 1 && computer == 2)
-    {
-        ++com;
-    }
-    else if (user == 2 && computer == 1)
-    {
-        ++game;
-    }
-    else if (user == 3 && computer == 1)
-    {
-        ++com;
-    }
-    else if (user == 1 && computer == 3)
-    {
-        ++game;
-    }
-    else if (user == 2 && computer == 3)
-    {
-        ++com;
-    }
-    else if (user == 3 && computer == 2)
-    {
-        ++game;
-    }
+    if (playerlwintime > computerwintime)
+        return enwinner::playerl;
+
+    else if (playerlwintime < computerwintime)
+        return enwinner::computer;
+
+    else
+        return enwinner::draw;
 }
 
-void table(short Round, short game, short com, short time)
+stgameresults fillgameresults(
+    int gamerounds,
+    short playerlwintimes,
+    short computerwintimes,
+    short drawtimes)
 {
-    cout << "\t\t\t_________________________________\n";
-    cout << "\t\t\t\t+++ G a m e  O  v e r +++\n";
-    cout << "\t\t\t_________________________________\n";
+    stgameresults gameresults;
 
-    cout << "\t\t\t______________[Game  Result]____________\n";
+    gameresults.gamerounds = gamerounds;
+    gameresults.playerlwintimes = playerlwintimes;
+    gameresults.computer2wintimes = computerwintimes;
+    gameresults.drawtimes = drawtimes;
 
-    cout << "\t\t\tGame  Round \t: " << Round << endl;
-    cout << "\t\t\tplayerl  won times : " << game << endl;
-    cout << "\t\t\tcomputer  won times : " << com << endl;
-    cout << "\t\t\tDraw times \t: " << time << endl;
+    gameresults.gamewinner = whowonthegame(
+        playerlwintimes,
+        computerwintimes
+    );
 
-    if (game > com)
-    {
-        cout << "\t\t\tfinal  winner \t: " << " playerl " << endl;
-        cout << "\t\t\t_______________________________\n";
-    }
-    else if (game < com)
-    {
-        cout << "\t\t\tfinal  winner \t: " << " computer " << endl;
-        cout << "\t\t\t_______________________________\n";
-    }
+    gameresults.winnername = winnername(gameresults.gamewinner);
+
+    return gameresults;
 }
 
-bool gameresult()
+engamechoice readplayerlchoice()
 {
-    system("color F0");
+    short choice = 1;
 
-    cout << "Do you  want  to play agani? y/n?\n";
-
-    string check;
-    cin >> check;
-
-    if (check == "Y" || check == "y")
-        return true;
-    else if (check == "N" || check == "n")
-        return false;
-}
-
-void showresult()
-{
     do
     {
-        short game = 0, time = 0, com = 0;
+        cout << "\nyou"
+            " choice : stone[1], paper[2], scissor[3]\n";
 
-        short countround = readnumberuser(
-            "How"
-            " many Rounds 1  to  10 ?"
-        );
+        cin >> choice;
 
-        for (short i = 1; i <= countround; i++)
-        {
-            cout << "Rounds [" << i << "] begins :" << endl;
+    } while (choice < 1 || choice > 3);
 
-            short choiceuser1 = readnumberuser(
-                "you"
-                " choice : stone[1], paper[2], scissor[3]\n"
-            );
-
-            short choicecomputer = readrandnumber(1, 3);
-
-            checkcolor(choiceuser1, choicecomputer);
-
-            cout << "________Round[" << i << "]________\n";
-
-            string choicetext = choiceuser(
-                checkchoice(choiceuser1)
-            );
-
-            string choicecomp = choiceuser(
-                checkchoice(choicecomputer)
-            );
-
-            cout << "playerl choice :" << choicetext << endl;
-
-            cout << "computer choice"
-                " :" << choicecomp << endl;
-
-            cout << "winner : ["
-                << checkwinner(choiceuser1, choicecomputer)
-                << "]" << endl;
-
-            cout << "_____________________________\n";
-
-            checktime(choiceuser1, choicecomputer, game, com, time);
-        }
-
-        table(countround, game, com, time);
-
-    } while (gameresult());
+    return (engamechoice)choice;
 }
 
-int main()
+engamechoice getcomputerchoice()
+{
+    return (engamechoice)randomnumber(1, 3);
+}
+
+stgameresults playgame(short HowManyRounds)
+{
+    stroundinfo roundinfo;
+
+    short playerlwintimes = 0, computerwintimes = 0, drawtimes = 0;
+
+    for (short gameround = 1; gameround <= HowManyRounds; gameround++)
+    {
+        cout << "\n Round"
+            " [" << gameround << "]begins : \n";
+
+        roundinfo.roundnumber = gameround;
+        roundinfo.playerlchoice = readplayerlchoice();
+        roundinfo.computerchoice = getcomputerchoice();
+        roundinfo.winner = whowontheround(roundinfo);
+        roundinfo.winnername = winnername(roundinfo.winner);
+
+        if (roundinfo.winner == enwinner::playerl)
+            playerlwintimes++;
+
+        else if (roundinfo.winner == enwinner::computer)
+            computerwintimes++;
+
+        else
+            drawtimes++;
+
+        printroundresults(roundinfo);
+    }
+
+    return fillgameresults(
+        HowManyRounds,
+        playerlwintimes,
+        computerwintimes,
+        drawtimes
+    );
+}
+
+string tabs(short numberoftabs)
+{
+    string t = "";
+
+    for (int i = 1; i < numberoftabs; i++)
+    {
+        t = t + "\t";
+        cout << t;
+    }
+
+    return t;
+}
+
+void showgameoverscreen()
+{
+    cout << tabs(2) << "___________________________\n\n";
+    cout << tabs(2) << "               +++Game  Over +++\n";
+    cout << tabs(2) << "___________________________\n\n";
+}
+
+void showfinalgameresults(stgameresults gameresults)
+{
+    cout << tabs(2) << "______________[Game Results ]_____________\n\n";
+
+    cout << tabs(2) << "Game  Round     :" << gameresults.gamerounds << endl;
+
+    cout << tabs(2) << "playerl won  times  :       "
+        << gameresults.playerlwintimes << endl;
+
+    cout << tabs(2) << "computer  won times      :    "
+        << gameresults.computer2wintimes << endl;
+
+    cout << tabs(2) << "Draw  times    : "
+        << gameresults.drawtimes << endl;
+
+    cout << tabs(2) << "Final Winner   : "
+        << gameresults.winnername << endl;
+
+    cout << tabs(2) << "__________________________"
+        "__\n\n";
+
+    setwinnerscreencolor(gameresults.gamewinner);
+}
+
+short readhowmanyround()
+{
+    short choice = 1;
+
+    do
+    {
+        cout << "How"
+            " many Rounds 1  to  10 ?\n\n";
+
+        cin >> choice;
+
+    } while (choice < 1 || choice > 10);
+
+    return choice;
+}
+
+void resetscreen()
+{
+    system("cls");
+    system("color 0F");
+}
+
+void startgame()
+{
+    char playagain = 'Y';
+
+    do
+    {
+        resetscreen();
+
+        stgameresults gameresults = playgame(readhowmanyround());
+
+        showgameoverscreen();
+        showfinalgameresults(gameresults);
+
+        cout << tabs(3) << "Do you  want  to play agani? y/n?\n";
+        cin >> playagain;
+
+    } while (playagain == 'Y' || playagain == 'y');
+}
+
+int main(int argc, char* argv[])
 {
     srand((unsigned)time(NULL));
 
-    showresult();
+    startgame();
 
     return 0;
 }
